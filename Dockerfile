@@ -3,6 +3,7 @@ WORKDIR /app
 RUN corepack enable
 
 COPY package.json pnpm-lock.yaml .npmrc ./
+COPY vendor/ ./vendor/
 RUN pnpm install --frozen-lockfile
 
 COPY . .
