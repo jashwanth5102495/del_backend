@@ -11,6 +11,10 @@ function pagination(req: Request) {
 }
 
 export const partnerApplicationController = {
+  async pendingCount(_req: Request, res: Response) {
+    return ok(res, await partnerApplicationService.pendingCount());
+  },
+
   async create(req: Request, res: Response) {
     return created(res, await partnerApplicationService.create(req.body));
   },

@@ -5,6 +5,11 @@ import { recordAudit } from "../../middleware/audit";
 import type { CreatePartnerApplicationInput } from "./partner-application.validation";
 
 export const partnerApplicationService = {
+  async pendingCount() {
+    const count = await prisma.partnerApplication.count({ where: { status: "PENDING" } });
+    return { count };
+  },
+
   async create(input: CreatePartnerApplicationInput) {
     const emptyToNull = (value?: string | null) => (value && value.trim().length > 0 ? value.trim() : null);
 
@@ -72,7 +77,89 @@ export const partnerApplicationService = {
   async setStatus(id: string, status: "PENDING" | "APPROVED" | "REJECTED", note: string | undefined, reviewerUserId: string) {
     const application = await prisma.partnerApplication.findUnique({ where: { id } });
     if (!application) throw AppError.notFound("Partner application");
+    if (application.status !== "PENDING") {
+      throw AppError.badRequest("Application has already been reviewed");
+    }
 
+    let createdPartnerId: string | null = null;
+
+    if (status === "APPROVED") {
+      // Create User + PartnerProfile in a transaction so the partner can log in immediately
+      const result = await prisma.$transaction(async (tx) => {
+        // Avoid duplicate if the phone is already a user
+        const existing = await tx.user.findFirst({
+          where: { phone: application.phone },
+          select: { id: true, partnerProfile: { select: { id: true } } },
+        });
+
+        let userId: string;
+        let partnerId: string;
+
+        if (existing) {
+          userId = existing.id;
+          if (existing.partnerProfile) {
+            partnerId = existing.partnerProfile.id;
+          } else {
+            const pp = await tx.partnerProfile.create({
+              data: {
+                userId,
+                city: application.city ?? undefined,
+                approvedAt: new Date(),
+                approvedByUserId: reviewerUserId,
+                status: "VERIFIED",
+              },
+            });
+            partnerId = pp.id;
+          }
+        } else {
+          const user = await tx.user.create({
+            data: {
+              fullName: application.fullName,
+              email: application.email || undefined,
+              phone: application.phone,
+              accountType: "INDIVIDUAL",
+              isPhoneVerified: true,
+              partnerProfile: {
+                create: {
+                  city: application.city ?? undefined,
+                  approvedAt: new Date(),
+                  approvedByUserId: reviewerUserId,
+                  status: "VERIFIED",
+                },
+              },
+            },
+            select: { id: true, partnerProfile: { select: { id: true } } },
+          });
+          userId = user.id;
+          partnerId = user.partnerProfile!.id;
+        }
+
+        const updated = await tx.partnerApplication.update({
+          where: { id },
+          data: {
+            status: "APPROVED",
+            reviewNote: note ?? null,
+            reviewedByUserId: reviewerUserId,
+            reviewedAt: new Date(),
+          },
+        });
+
+        return { updated, partnerId };
+      });
+
+      createdPartnerId = result.partnerId;
+
+      await recordAudit({
+        action: "partner_application.approved",
+        entityType: "PartnerApplication",
+        entityId: id,
+        userId: reviewerUserId,
+      });
+
+      return { ...result.updated, createdPartnerId };
+    }
+
+    // REJECTED path
     const updated = await prisma.partnerApplication.update({
       where: { id },
       data: {
@@ -90,6 +177,6 @@ export const partnerApplicationService = {
       userId: reviewerUserId,
     });
 
-    return updated;
+    return { ...updated, createdPartnerId };
   },
 };
