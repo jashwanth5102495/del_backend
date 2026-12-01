@@ -3,7 +3,7 @@
  * accounts. Safe to run repeatedly: every record is upserted by its unique key.
  *
  * Demo credentials (change in production):
- *   admin@foodlogistics.local / Admin@12345          (Super Admin)
+ *   admin / admin123                                 (Super Admin)
  *   ops@foodlogistics.local   / Operations@12345     (Operations)
  *   finance@foodlogistics.local / Finance@12345      (Finance)
  *   warehouse@foodlogistics.local / Warehouse@12345  (Warehouse)
@@ -20,7 +20,7 @@ import { slugify } from "../src/utils/slug";
 
 const prisma = new PrismaClient();
 
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "Admin@12345";
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "admin123";
 
 async function seedPermissionsAndRoles() {
   for (const key of PERMISSIONS) {
@@ -63,18 +63,20 @@ async function seedStaff() {
   ];
   for (const member of staff) {
     const roles = await prisma.role.findMany({ where: { key: { in: member.roles } } });
+    // Re-seeding refreshes the development password so the documented credentials always work.
+    const passwordHash = await bcrypt.hash(member.password, 12);
     const user = await prisma.user.upsert({
       where: { email: member.email },
       create: {
         email: member.email,
         fullName: member.name,
         phone: member.phone,
-        passwordHash: await bcrypt.hash(member.password, 12),
+        passwordHash,
         accountType: "INDIVIDUAL",
         status: "ACTIVE",
         isEmailVerified: true,
       },
-      update: { fullName: member.name, status: "ACTIVE" },
+      update: { fullName: member.name, status: "ACTIVE", passwordHash },
     });
     await prisma.userRole.deleteMany({ where: { userId: user.id } });
     await prisma.userRole.createMany({ data: roles.map((role) => ({ userId: user.id, roleId: role.id })) });

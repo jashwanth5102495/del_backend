@@ -1693,3 +1693,35 @@ model SupportMessage {
 
   @@index([ticketId, createdAt])
 }
+
+/**
+ * A partner application submitted from the RIVO Partner app before the applicant
+ * has an account. Reviewed by operations, which then creates the partner account.
+ */
+model PartnerApplication {
+  id               String    @id @default(uuid()) @db.Uuid
+  fullName         String    @db.VarChar(120)
+  email            String    @db.VarChar(160)
+  phone            String    @db.VarChar(20)
+  dateOfBirth      String?   @db.VarChar(20)
+  gender           String?   @db.VarChar(20)
+  address          String?
+  partnerType      String?   @db.VarChar(40)
+  kitchenName      String?   @db.VarChar(160)
+  city             String?   @db.VarChar(80)
+  pincode          String?   @db.VarChar(10)
+  experienceYears  String?   @db.VarChar(10)
+  fssaiNumber      String?   @db.VarChar(20)
+  gstin            String?   @db.VarChar(20)
+  about            String?
+  documents        Json?
+  status           String    @default("PENDING") @db.VarChar(20)
+  reviewNote       String?
+  reviewedByUserId String?   @db.Uuid
+  reviewedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone])
+}

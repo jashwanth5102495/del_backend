@@ -65,7 +65,10 @@ async function issueSession(
 
 export const authService = {
   async login(input: { email: string; password: string }, meta: { userAgent?: string; ip?: string }) {
-    const user = await authRepository.findByEmail(input.email.toLowerCase());
+    // Staff accounts may sign in with a short ID (e.g. "admin") instead of a full email address.
+    const identifier = input.email.trim().toLowerCase();
+    const email = identifier.includes("@") ? identifier : `${identifier}@foodlogistics.local`;
+    const user = await authRepository.findByEmail(email);
     // Constant-ish time: always compare against a hash to avoid user enumeration timing.
     const valid = await verifyPassword(input.password, user?.passwordHash);
     if (!user || !valid || user.deletedAt) throw AppError.unauthorized("Invalid email or password");

@@ -21,6 +21,7 @@ import { dispatchRouter } from "./modules/dispatch/dispatch.routes";
 import { trackingRouter } from "./modules/tracking/tracking.routes";
 import { timelineRouter } from "./modules/tracking/timeline.routes";
 import { partnerRouter } from "./modules/partners/partner.routes";
+import { partnerApplicationRouter } from "./modules/partner-applications/partner-application.routes";
 import { vehicleRouter } from "./modules/vehicles/vehicle.routes";
 import { inventoryRouter } from "./modules/inventory/inventory.routes";
 import { warehouseRouter } from "./modules/warehouses/warehouse.routes";
@@ -126,6 +127,7 @@ export function createApp() {
   api.use("/customers", customerRouter);
   api.use("/businesses", businessRouter);
   api.use("/partners", partnerRouter);
+  api.use("/partner-applications", partnerApplicationRouter);
   api.use("/vehicles", vehicleRouter);
   api.use("/products", productRouter);
   api.use("/categories", categoryRouter);

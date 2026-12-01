@@ -6,7 +6,7 @@ export const uuidSchema = z.string().uuid("Must be a valid id");
 export const phoneSchema = z
   .string()
   .trim()
-  .regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit Indian mobile number");
+  .regex(/^(?:5\d{8}|[6-9]\d{9})$/, "Enter a valid UAE or Indian mobile number");
 export const pincodeSchema = z.string().trim().regex(/^\d{6}$/, "Enter a valid 6 digit pincode");
 export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address");
 export const passwordSchema = z
@@ -54,7 +54,8 @@ export type AddressInput = z.infer<typeof addressSchema>;
 /* ------------------------------------------------------------------- auth */
 
 export const loginSchema = z.object({
-  email: emailSchema,
+  // Accepts a full email address or a short staff ID such as "admin".
+  email: z.string().trim().min(3, "Enter your ID or email address").max(160),
   password: z.string().min(1, "Password is required"),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
