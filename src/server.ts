@@ -7,6 +7,7 @@ import { redis } from "./config/redis";
 import { initSockets } from "./sockets";
 import { startJobs, stopJobs } from "./jobs";
 import { trackingService } from "./modules/tracking/tracking.service";
+import { ensureBucketExists } from "./integrations/storage";
 
 async function main() {
   const app = createApp();
@@ -21,6 +22,11 @@ async function main() {
   } catch (error) {
     logger.error({ err: error }, "database is unreachable - run `pnpm db:migrate` before starting the API");
   }
+
+  // Create the MinIO/S3 bucket if it doesn't exist yet (safe no-op on AWS)
+  await ensureBucketExists().catch((err) =>
+    logger.warn({ err }, "object storage bucket check skipped"),
+  );
 
   server.listen(env.API_PORT, "0.0.0.0", () => {
     logger.info({ port: env.API_PORT, env: env.NODE_ENV }, "API listening");

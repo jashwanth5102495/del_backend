@@ -22,6 +22,35 @@ function loadEnv(): void {
 
 loadEnv();
 
+/**
+ * Railway MinIO template injects:
+ *   MINIO_ENDPOINT  (e.g. "minio.railway.internal" or public URL)
+ *   MINIO_API_PORT  (default 9000)
+ *   MINIO_ROOT_USER
+ *   MINIO_ROOT_PASSWORD
+ *
+ * Map these into the S3_* vars our schema expects, so the rest of the app
+ * needs no changes when MinIO is added to the project.
+ */
+function applyMinioAliases(): void {
+  const endpoint = process.env.MINIO_ENDPOINT;
+  const port = process.env.MINIO_API_PORT ?? "9000";
+  const user = process.env.MINIO_ROOT_USER;
+  const password = process.env.MINIO_ROOT_PASSWORD;
+
+  if (endpoint && user && password) {
+    // Build the full HTTP endpoint URL if it's a bare hostname
+    const endpointUrl = endpoint.startsWith("http") ? endpoint : `http://${endpoint}:${port}`;
+    process.env.S3_ENDPOINT = process.env.S3_ENDPOINT ?? endpointUrl;
+    process.env.S3_ACCESS_KEY_ID = process.env.S3_ACCESS_KEY_ID ?? user;
+    process.env.S3_SECRET_ACCESS_KEY = process.env.S3_SECRET_ACCESS_KEY ?? password;
+    process.env.S3_REGION = process.env.S3_REGION ?? "us-east-1";      // MinIO ignores region but SDK requires one
+    process.env.S3_BUCKET = process.env.S3_BUCKET ?? "rivo";           // default bucket name
+  }
+}
+
+applyMinioAliases();
+
 const bool = (fallback: boolean) =>
   z
     .string()

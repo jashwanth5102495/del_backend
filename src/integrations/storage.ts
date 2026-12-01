@@ -1,9 +1,29 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, CreateBucketCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import { env, featureFlags } from "../config/env";
 import { AppError } from "../common/errors";
 import { logger } from "../config/logger";
+
+/**
+ * Ensure the configured bucket exists. Called once at server startup.
+ * On MinIO the bucket is created if missing; on AWS S3 it already exists
+ * (bucket creation requires separate IAM permissions so we just log and move on).
+ */
+export async function ensureBucketExists(): Promise<void> {
+  if (!featureFlags.objectStorage) return;
+  try {
+    await s3().send(new HeadBucketCommand({ Bucket: env.S3_BUCKET! }));
+    logger.info({ bucket: env.S3_BUCKET }, "Object storage bucket ready");
+  } catch (err: any) {
+    if (err?.name === "NotFound" || err?.$metadata?.httpStatusCode === 404) {
+      await s3().send(new CreateBucketCommand({ Bucket: env.S3_BUCKET! }));
+      logger.info({ bucket: env.S3_BUCKET }, "Created object storage bucket");
+    } else {
+      logger.warn({ err, bucket: env.S3_BUCKET }, "Could not verify object storage bucket");
+    }
+  }
+}
 
 /**
  * Object storage for KYC documents, product images and proof of delivery.
@@ -13,11 +33,14 @@ import { logger } from "../config/logger";
 let client: S3Client | null = null;
 
 function s3(): S3Client {
-  if (!featureFlags.objectStorage) throw AppError.integrationNotConfigured("Object storage (S3)");
+  if (!featureFlags.objectStorage) throw AppError.integrationNotConfigured("Object storage (S3/MinIO)");
   if (!client) {
     client = new S3Client({
       region: env.S3_REGION,
-      ...(env.S3_ENDPOINT ? { endpoint: env.S3_ENDPOINT, forcePathStyle: true } : {}),
+      // forcePathStyle is required for MinIO and S3-compatible endpoints
+      ...(env.S3_ENDPOINT
+        ? { endpoint: env.S3_ENDPOINT, forcePathStyle: true }
+        : {}),
       credentials: {
         accessKeyId: env.S3_ACCESS_KEY_ID as string,
         secretAccessKey: env.S3_SECRET_ACCESS_KEY as string,
@@ -59,6 +82,8 @@ export async function uploadObject(input: {
   );
   const url = env.S3_PUBLIC_BASE_URL
     ? `${env.S3_PUBLIC_BASE_URL.replace(/\/$/, "")}/${key}`
+    : env.S3_ENDPOINT
+    ? `${env.S3_ENDPOINT.replace(/\/$/, "")}/${env.S3_BUCKET}/${key}`
     : await getSignedUrl(s3(), new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }), { expiresIn: 3600 });
   return { key, url };
 }
