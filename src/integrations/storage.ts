@@ -16,9 +16,28 @@ export async function ensureBucketExists(): Promise<void> {
     await s3().send(new HeadBucketCommand({ Bucket: env.S3_BUCKET! }));
     logger.info({ bucket: env.S3_BUCKET }, "Object storage bucket ready");
   } catch (err: any) {
-    if (err?.name === "NotFound" || err?.$metadata?.httpStatusCode === 404) {
-      await s3().send(new CreateBucketCommand({ Bucket: env.S3_BUCKET! }));
-      logger.info({ bucket: env.S3_BUCKET }, "Created object storage bucket");
+    const status = err?.$metadata?.httpStatusCode;
+    if (err?.name === "NotFound" || status === 404) {
+      try {
+        await s3().send(new CreateBucketCommand({ Bucket: env.S3_BUCKET! }));
+        logger.info({ bucket: env.S3_BUCKET }, "Created object storage bucket");
+      } catch (createErr: any) {
+        logger.warn({ err: createErr, bucket: env.S3_BUCKET }, "Could not create bucket -- may already exist");
+      }
+    } else if (status === 403 || status === 301) {
+      // MinIO returns 403 for a non-existent bucket when queried with root creds
+      // Try to create it
+      try {
+        await s3().send(new CreateBucketCommand({ Bucket: env.S3_BUCKET! }));
+        logger.info({ bucket: env.S3_BUCKET }, "Created object storage bucket (after 403)");
+      } catch (createErr: any) {
+        const cs = createErr?.$metadata?.httpStatusCode;
+        if (cs === 409) {
+          logger.info({ bucket: env.S3_BUCKET }, "Object storage bucket already exists");
+        } else {
+          logger.warn({ err: createErr, bucket: env.S3_BUCKET }, "Could not create bucket");
+        }
+      }
     } else {
       logger.warn({ err, bucket: env.S3_BUCKET }, "Could not verify object storage bucket");
     }
