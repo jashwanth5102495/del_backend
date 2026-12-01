@@ -9,7 +9,7 @@ export const createPartnerApplicationSchema = z.object({
   dateOfBirth: optionalText(20),
   gender: z.enum(["Male", "Female", "Other"]).optional(),
   address: optionalText(500),
-  partnerType: z.enum(["Restaurant kitchen", "Grocery store", "Delivery partner"]).optional(),
+  partnerType: z.enum(["Delivery partner"]).optional(),
   kitchenName: optionalText(160),
   city: optionalText(80),
   pincode: z.string().trim().regex(/^\d{6}$/, "Enter a valid 6 digit pincode").optional().or(z.literal("")),

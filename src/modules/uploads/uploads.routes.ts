@@ -13,6 +13,30 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX
 const FOLDERS = ["partners", "businesses", "products", "proof-of-delivery", "support"] as const;
 
 export const uploadsRouter = Router();
+
+/**
+ * Public upload endpoint for partner applications — called before the partner
+ * has an account. Only allows the "partners" folder and limits file size.
+ */
+uploadsRouter.post(
+  "/public",
+  upload.single("file"),
+  asyncHandler(async (req, res) => {
+    if (!featureFlags.objectStorage) {
+      // S3 not configured — return a stub so the form submission continues
+      return ok(res, { key: "pending", url: null, allowedTypes: ALLOWED_UPLOAD_TYPES });
+    }
+    if (!req.file) throw AppError.badRequest("No file supplied");
+    const result = await uploadObject({
+      folder: "partners",
+      filename: req.file.originalname,
+      contentType: req.file.mimetype,
+      body: req.file.buffer,
+    });
+    return created(res, { ...result, allowedTypes: ALLOWED_UPLOAD_TYPES });
+  }),
+);
+
 uploadsRouter.use(authenticate);
 
 /**
