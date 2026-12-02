@@ -5,7 +5,7 @@ const optionalText = (max: number) => z.string().trim().max(max).optional().or(z
 export const createPartnerApplicationSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(120),
   email: z.string().trim().email("Enter a valid email address").max(160),
-  phone: z.string().trim().regex(/^5\d{8}$/, "Enter a valid 9 digit mobile number"),
+  phone: z.string().trim().regex(/^\+?\d{7,15}$/, "Enter a valid mobile number"),
   dateOfBirth: optionalText(20),
   gender: z.enum(["Male", "Female", "Other"]).optional(),
   address: optionalText(500),
