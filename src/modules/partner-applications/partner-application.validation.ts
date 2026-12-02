@@ -22,9 +22,10 @@ export const createPartnerApplicationSchema = z.object({
       z.object({
         key: z.string().trim().max(40),
         name: z.string().trim().max(160),
+        url: z.string().url().optional(),
       }),
     )
-    .max(10)
+    .max(15)
     .optional(),
 });
 
