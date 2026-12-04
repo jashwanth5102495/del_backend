@@ -128,9 +128,10 @@ export const businessService = {
 
   /* ----------------------------------------------------------------- admin */
 
-  async list(params: { page: number; pageSize: number; search?: string; verificationStatus?: string }) {
+  async list(params: { page: number; pageSize: number; search?: string; verificationStatus?: string; businessType?: string }) {
     const where: Prisma.BusinessWhereInput = {
       ...(params.verificationStatus ? { verificationStatus: params.verificationStatus as never } : {}),
+      ...(params.businessType ? { businessType: params.businessType } : {}),
       ...(params.search
         ? {
             OR: [
@@ -156,7 +157,62 @@ export const businessService = {
       }),
       prisma.business.count({ where }),
     ]);
-    return { items, total };
+
+    // Order roll-up for the current page, so an admin can see activity per business.
+    const ids = items.map((business) => business.id);
+    const grouped = ids.length
+      ? await prisma.order.groupBy({
+          by: ["businessId", "status"],
+          where: { businessId: { in: ids } },
+          _count: { _all: true },
+          _sum: { totalPaise: true },
+        })
+      : [];
+
+    const stats = new Map<string, { orders: number; live: number; completed: number; revenuePaise: number; lastOrderAt?: Date }>();
+    for (const id of ids) stats.set(id, { orders: 0, live: 0, completed: 0, revenuePaise: 0 });
+    for (const row of grouped) {
+      if (!row.businessId) continue;
+      const entry = stats.get(row.businessId);
+      if (!entry) continue;
+      entry.orders += row._count._all;
+      if (["PLACED", "CONFIRMED", "PROCESSING", "PACKED", "READY_FOR_DISPATCH"].includes(row.status)) entry.live += row._count._all;
+      if (row.status === "DELIVERED") {
+        entry.completed += row._count._all;
+        entry.revenuePaise += row._sum.totalPaise ?? 0;
+      }
+    }
+
+    const latest = ids.length
+      ? await prisma.order.groupBy({ by: ["businessId"], where: { businessId: { in: ids } }, _max: { placedAt: true } })
+      : [];
+    for (const row of latest) {
+      if (!row.businessId) continue;
+      const entry = stats.get(row.businessId);
+      if (entry) entry.lastOrderAt = row._max.placedAt ?? undefined;
+    }
+
+    return {
+      items: items.map((business) => ({
+        ...business,
+        stats: stats.get(business.id) ?? { orders: 0, live: 0, completed: 0, revenuePaise: 0 },
+      })),
+      total,
+    };
+  },
+
+  async orders(businessId: string, limit = 100) {
+    const business = await prisma.business.findUnique({ where: { id: businessId }, select: { id: true } });
+    if (!business) throw AppError.notFound("Business");
+    return prisma.order.findMany({
+      where: { businessId },
+      include: {
+        items: { select: { id: true, productName: true, quantity: true, unitPricePaise: true, lineTotalPaise: true } },
+        customer: { select: { id: true, fullName: true, phone: true } },
+      },
+      orderBy: { placedAt: "desc" },
+      take: limit,
+    });
   },
 
   async get(id: string) {

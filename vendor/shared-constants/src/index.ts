@@ -51,6 +51,7 @@ export const PERMISSIONS = [
   "settings:write",
   "audit:read",
   "notifications:write",
+  "admin.whatsapp",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -157,8 +158,16 @@ export const ADMIN_NAV_SECTIONS = [
     items: [
       { label: "Customers", path: "/customers", permission: "customers:read" },
       { label: "Businesses", path: "/businesses", permission: "businesses:read" },
-      { label: "Partners", path: "/partners", permission: "partners:read" },
       { label: "Vehicles", path: "/vehicles", permission: "vehicles:read" },
+    ],
+  },
+  {
+    key: "partners",
+    label: "Partners",
+    items: [
+      { label: "All Partners", path: "/partners", permission: "partners:read" },
+      { label: "New Applications", path: "/partner-applications", permission: "partners:verify", badge: true },
+      { label: "Verification", path: "/partners/verification", permission: "partners:verify" },
     ],
   },
   {
@@ -180,6 +189,7 @@ export const ADMIN_NAV_SECTIONS = [
       { label: "Roles", path: "/roles", permission: "roles:read" },
       { label: "Support", path: "/support", permission: "support:read" },
       { label: "Notifications", path: "/notifications", permission: "notifications:write" },
+      { label: "OTP Connection", path: "/whatsapp", permission: "admin.whatsapp" },
       { label: "Settings", path: "/settings", permission: "settings:read" },
     ],
   },
@@ -260,3 +270,4 @@ export const SERVICE_TIMELINE_ORDER = [
   "NEARING_DESTINATION",
   "DELIVERED",
 ] as const;
+

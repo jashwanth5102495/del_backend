@@ -12,7 +12,7 @@ export const authController = {
     return ok(res, await authService.login(req.body, meta(req)));
   },
   async requestOtp(req: Request, res: Response) {
-    return ok(res, await authService.requestOtp(req.body.phone, req.body.purpose ?? "LOGIN"));
+    return ok(res, await authService.requestOtp(req.body.phone, req.body.purpose ?? "LOGIN", req.body.countryCode));
   },
   async verifyOtp(req: Request, res: Response) {
     return ok(res, await authService.verifyOtp(req.body.phone, req.body.otp, req.body.purpose ?? "LOGIN", meta(req)));

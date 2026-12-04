@@ -61,11 +61,18 @@ businessRouter.get(
       pageSize,
       search: typeof req.query.search === "string" ? req.query.search : undefined,
       verificationStatus: typeof req.query.verificationStatus === "string" ? req.query.verificationStatus : undefined,
+      businessType: typeof req.query.businessType === "string" ? req.query.businessType : undefined,
     });
     return paginated(res, items, buildMeta(page, pageSize, total));
   }),
 );
 businessRouter.get("/:id", requirePermission("businesses:read"), validate({ params: idParamSchema }), asyncHandler(async (req, res) => ok(res, await businessService.get(req.params.id!))));
+businessRouter.get(
+  "/:id/orders",
+  requirePermission("orders:read"),
+  validate({ params: idParamSchema }),
+  asyncHandler(async (req, res) => ok(res, await businessService.orders(req.params.id!))),
+);
 businessRouter.post(
   "/:id/verify",
   requirePermission("businesses:verify"),

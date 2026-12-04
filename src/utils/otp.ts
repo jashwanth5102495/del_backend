@@ -5,7 +5,7 @@ import { cache } from "../config/redis";
 import { env } from "../config/env";
 import { AppError } from "../common/errors";
 import { logger } from "../config/logger";
-import { sendSms } from "../integrations/sms";
+import { sendWhatsAppMessage } from "../integrations/whatsapp";
 import { decryptString, encryptString } from "./encryption";
 import { timingSafeEqualString } from "./jwt";
 
@@ -18,13 +18,29 @@ export function generateOtp(): string {
   return String(randomInt(100000, 999999)).padStart(OTP_LENGTH, "0");
 }
 
+/** Fallback dial code used when the app does not send one. */
+const DEFAULT_COUNTRY_CODE = process.env.WHATSAPP_DEFAULT_COUNTRY_CODE ?? "91";
+
+/** Build the full international number WhatsApp expects (no +, no spaces). */
+export function toWhatsAppNumber(phone: string, countryCode?: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (phone.trim().startsWith("+")) return digits;
+  const cc = (countryCode ?? DEFAULT_COUNTRY_CODE).replace(/\D/g, "");
+  // Already carries the dial code (e.g. 971501234567).
+  if (digits.startsWith(cc) && digits.length > cc.length + 6) return digits;
+  return `${cc}${digits}`;
+}
+
 /**
- * Sends an OTP through the SMS adapter. No SMS provider is wired in this
- * environment, so the code is only surfaced when OTP_DEBUG_RETURN is enabled
- * (development). In production the SMS gateway integration must be configured -
- * the API never silently fakes delivery.
+ * Generates an OTP and delivers it over WhatsApp through the linked Baileys
+ * session. If the gateway is not linked the request fails loudly instead of
+ * pretending a code was sent — the super admin has to scan the QR first.
  */
-export async function requestOtp(phone: string, purpose: string): Promise<{ expiresInSeconds: number; devOtp?: string }> {
+export async function requestOtp(
+  phone: string,
+  purpose: string,
+  countryCode?: string,
+): Promise<{ expiresInSeconds: number; channel: "whatsapp"; delivered: boolean; devOtp?: string }> {
   const cooldownKey = `otp:cooldown:${purpose}:${phone}`;
   const cooling = await cache.get(cooldownKey);
   if (cooling) throw AppError.tooManyRequests("Please wait before requesting another code");
@@ -36,10 +52,25 @@ export async function requestOtp(phone: string, purpose: string): Promise<{ expi
   await cache.del(ATTEMPT_KEY(phone, purpose));
 
   logger.info({ phone: `***${phone.slice(-4)}`, purpose }, "OTP generated");
-  await sendSms(phone, `${otp} is your Food Logistics verification code. It expires in 5 minutes.`);
+  const delivered = await sendWhatsAppMessage(
+    toWhatsAppNumber(phone, countryCode),
+    `Your RIVO verification code is *${otp}*. It expires in 5 minutes. Do not share this with anyone.`,
+  );
+
+  if (!delivered) {
+    await cache.del(OTP_KEY(phone, purpose));
+    await cache.del(cooldownKey);
+    throw new AppError(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "WhatsApp is not connected yet. Ask the super admin to scan the QR under OTP Connection, then try again.",
+    );
+  }
 
   return {
     expiresInSeconds: OTP_TTL_SECONDS,
+    channel: "whatsapp",
+    delivered: true,
     ...(env.OTP_DEBUG_RETURN && env.NODE_ENV !== "production" ? { devOtp: otp } : {}),
   };
 }

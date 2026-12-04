@@ -27,6 +27,7 @@ import { inventoryRouter } from "./modules/inventory/inventory.routes";
 import { warehouseRouter } from "./modules/warehouses/warehouse.routes";
 import { customerRouter } from "./modules/customers/customer.routes";
 import { businessRouter } from "./modules/businesses/business.routes";
+import { restaurantRouter, restaurantApplicationRouter } from "./modules/restaurants/restaurant.routes";
 import { staffRouter } from "./modules/staff/staff.routes";
 import { roleRouter } from "./modules/roles/role.routes";
 import { usersRouter } from "./modules/users/users.routes";
@@ -43,6 +44,8 @@ import { supportRouter } from "./modules/support/support.routes";
 import { reportRouter } from "./modules/reports/report.routes";
 import { settingsRouter } from "./modules/settings/settings.routes";
 import { uploadsRouter } from "./modules/uploads/uploads.routes";
+
+import { whatsappAdminRouter } from "./modules/whatsapp/whatsapp.routes";
 
 export function createApp() {
   const app = express();
@@ -126,6 +129,8 @@ export function createApp() {
   api.use("/roles", roleRouter);
   api.use("/customers", customerRouter);
   api.use("/businesses", businessRouter);
+  api.use("/restaurant", restaurantRouter);
+  api.use("/restaurants", restaurantApplicationRouter);
   api.use("/partners", partnerRouter);
   api.use("/partner-applications", partnerApplicationRouter);
   api.use("/vehicles", vehicleRouter);
@@ -152,6 +157,7 @@ export function createApp() {
   api.use("/reports", reportRouter);
   api.use("/settings", settingsRouter);
   api.use("/uploads", uploadsRouter);
+  api.use("/admin/whatsapp", whatsappAdminRouter);
 
   app.use(`/api/${env.API_VERSION}`, api);
 

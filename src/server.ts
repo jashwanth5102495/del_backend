@@ -8,6 +8,7 @@ import { initSockets } from "./sockets";
 import { startJobs, stopJobs } from "./jobs";
 import { trackingService } from "./modules/tracking/tracking.service";
 import { ensureBucketExists } from "./integrations/storage";
+import { initWhatsApp } from "./integrations/whatsapp";
 
 async function main() {
   const app = createApp();
@@ -15,6 +16,9 @@ async function main() {
   initSockets(server);
   startJobs();
   trackingService.logStartup();
+
+  // Start WhatsApp session (non-blocking – QR ready when super-admin scans)
+  void initWhatsApp();
 
   try {
     await prisma.$queryRaw`SELECT 1`;

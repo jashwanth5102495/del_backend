@@ -62,12 +62,15 @@ export type LoginInput = z.infer<typeof loginSchema>;
 
 export const requestOtpSchema = z.object({
   phone: phoneSchema,
+  /** Dial code chosen in the app (e.g. "971") so WhatsApp gets a full number. */
+  countryCode: z.string().trim().regex(/^\d{1,4}$/, "Enter a valid dial code").optional(),
   purpose: z.enum(["LOGIN", "REGISTER"]).default("LOGIN"),
 });
 
 export const verifyOtpSchema = z.object({
   phone: phoneSchema,
   otp: z.string().regex(/^\d{6}$/, "Enter the 6 digit code"),
+  countryCode: z.string().trim().regex(/^\d{1,4}$/, "Enter a valid dial code").optional(),
   purpose: z.enum(["LOGIN", "REGISTER"]).default("LOGIN"),
 });
 
@@ -78,6 +81,9 @@ export const registerSchema = z.object({
   email: emailSchema.optional(),
   accountType: z.enum(["INDIVIDUAL", "BUSINESS", "FACTORY"]),
   businessName: z.string().trim().min(2).max(160).optional(),
+  businessType: z
+    .enum(["RETAILER", "WHOLESALER", "DISTRIBUTOR", "RESTAURANT", "SUPERMARKET", "MANUFACTURER", "OTHER"])
+    .optional(),
   gstin: z
     .string()
     .trim()

@@ -512,6 +512,166 @@ async function seedAccounts() {
   console.log("✓ consumer, business and partner demo accounts");
 }
 
+async function seedRestaurant() {
+  // ── Restaurant owner user ──────────────────────────────────────────────────
+  const ownerUser = await prisma.user.upsert({
+    where: { phone: "9876543220" },
+    create: {
+      phone: "9876543220",
+      fullName: "Bharathi Krishnan",
+      email: "bharathi@bharathirestaurant.example",
+      accountType: "BUSINESS",
+      status: "ACTIVE",
+      isPhoneVerified: true,
+      customerProfile: { create: {} },
+    },
+    update: { status: "ACTIVE" },
+  });
+
+  // ── Business (restaurant) ──────────────────────────────────────────────────
+  const business = await prisma.business.upsert({
+    where: { gstin: "29BHART5678R1Z3" },
+    create: {
+      ownerUserId: ownerUser.id,
+      legalName: "Bharathi Restaurant Pvt Ltd",
+      tradeName: "Bharathi Restaurant",
+      gstin: "29BHART5678R1Z3",
+      pan: "BHART5678R",
+      businessType: "RESTAURANT",
+      contactPhone: "9876543220",
+      contactEmail: "orders@bharathirestaurant.example",
+      verificationStatus: "VERIFIED",
+      verifiedAt: new Date(),
+      members: {
+        create: { userId: ownerUser.id, role: "OWNER", acceptedAt: new Date() },
+      },
+    },
+    update: { verificationStatus: "VERIFIED" },
+  });
+
+  await prisma.businessMember.upsert({
+    where: { businessId_userId: { businessId: business.id, userId: ownerUser.id } },
+    create: { businessId: business.id, userId: ownerUser.id, role: "OWNER", acceptedAt: new Date() },
+    update: {},
+  });
+
+  // ── Restaurant Dishes category ─────────────────────────────────────────────
+  const dishCategory = await prisma.productCategory.upsert({
+    where: { slug: "restaurant-dishes" },
+    create: {
+      name: "Restaurant Dishes",
+      slug: "restaurant-dishes",
+      description: "Fresh dishes from RIVO partner kitchens",
+      sortOrder: 9,
+      isActive: true,
+    },
+    update: {},
+  });
+
+  const warehouse = await prisma.warehouse.findUniqueOrThrow({ where: { code: "BLR-HUB" } });
+
+  // ── 5 dishes ──────────────────────────────────────────────────────────────
+  const dishes = [
+    {
+      sku: "BHART-DISH-001",
+      name: "Butter Chicken",
+      description: "Tender chicken pieces in a rich, creamy tomato-butter sauce. Served with naan.",
+      shortDescription: "Butter Chicken • by Bharathi Restaurant",
+      pricePaise: 32900,
+      image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=70",
+    },
+    {
+      sku: "BHART-DISH-002",
+      name: "Paneer Tikka Masala",
+      description: "Smoky grilled paneer cubes simmered in a spiced tomato-onion gravy.",
+      shortDescription: "Paneer Tikka Masala • by Bharathi Restaurant",
+      pricePaise: 27900,
+      image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=70",
+    },
+    {
+      sku: "BHART-DISH-003",
+      name: "Dal Makhani",
+      description: "Slow-cooked black lentils in a buttery tomato cream sauce. A north Indian classic.",
+      shortDescription: "Dal Makhani • by Bharathi Restaurant",
+      pricePaise: 22900,
+      image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=70",
+    },
+    {
+      sku: "BHART-DISH-004",
+      name: "Chicken Biryani",
+      description: "Fragrant basmati rice layered with spiced chicken, caramelised onions and mint.",
+      shortDescription: "Chicken Biryani • by Bharathi Restaurant",
+      pricePaise: 34900,
+      image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=70",
+    },
+    {
+      sku: "BHART-DISH-005",
+      name: "Masala Dosa",
+      description: "Crispy fermented rice crepe filled with spiced potato masala, served with sambar and chutneys.",
+      shortDescription: "Masala Dosa • by Bharathi Restaurant",
+      pricePaise: 14900,
+      image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=70",
+    },
+  ];
+
+  for (const dish of dishes) {
+    const existing = await prisma.product.findUnique({ where: { sku: dish.sku } });
+
+    const record = await prisma.product.upsert({
+      where: { sku: dish.sku },
+      create: {
+        sku: dish.sku,
+        name: dish.name,
+        slug: slugify(dish.name) + "-bharathi",
+        description: dish.description,
+        shortDescription: dish.shortDescription,
+        categoryId: dishCategory.id,
+        brandName: "Bharathi Restaurant",
+        attributes: { channel: "RESTAURANT", partnerKitchen: "Bharathi Restaurant" },
+        unit: "plate",
+        gstPercent: 5,
+        minOrderQty: 1,
+        isPerishable: true,
+        shelfLifeDays: 1,
+        status: "ACTIVE",
+        images: {
+          create: [{ url: dish.image, alt: dish.name, sortOrder: 0 }],
+        },
+        prices: {
+          create: [
+            { tier: "RETAIL",    unitPricePaise: dish.pricePaise, minQty: 1 },
+            { tier: "WHOLESALE", unitPricePaise: Math.round(dish.pricePaise * 0.9), minQty: 10 },
+            { tier: "BULK",      unitPricePaise: Math.round(dish.pricePaise * 0.85), minQty: 50 },
+            { tier: "FACTORY",   unitPricePaise: Math.round(dish.pricePaise * 0.80), minQty: 100 },
+          ],
+        },
+      },
+      update: { status: "ACTIVE", name: dish.name },
+    });
+
+    if (!existing) {
+      await prisma.inventory.create({
+        data: {
+          warehouseId: warehouse.id,
+          productId: record.id,
+          onHandQty: 999,
+          reservedQty: 0,
+          reorderLevel: 10,
+          batches: {
+            create: {
+              batchNumber: `B-${dish.sku}-001`,
+              quantity: 999,
+              unitCostPaise: Math.round(dish.pricePaise * 0.5),
+            },
+          },
+        },
+      });
+    }
+  }
+
+  console.log(`✓ Bharathi Restaurant (owner: ${ownerUser.phone}) with ${dishes.length} dishes`);
+}
+
 async function main() {
   console.log("Seeding food-logistics-platform…");
   await seedPermissionsAndRoles();
@@ -519,6 +679,7 @@ async function main() {
   await seedPricingAndLocations();
   await seedCatalogue();
   await seedAccounts();
+  await seedRestaurant();
   console.log("Seed complete.");
 }
 

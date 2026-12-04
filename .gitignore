@@ -6,6 +6,6 @@ coverage/
 !.env.example
 *.log
 *.tsbuildinfo
-uploads/
+/uploads/
 .DS_Store
 Thumbs.db

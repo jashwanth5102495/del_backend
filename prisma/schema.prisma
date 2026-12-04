@@ -7,7 +7,9 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/* ------------------------------------------------------------------ enums */
+/**
+ * ------------------------------------------------------------------ enums
+ */
 
 enum AccountType {
   INDIVIDUAL
@@ -257,7 +259,9 @@ enum CouponAppliesTo {
   LOGISTICS
 }
 
-/* ------------------------------------------------------- auth and access */
+/**
+ * ------------------------------------------------------- auth and access
+ */
 
 model User {
   id              String      @id @default(uuid()) @db.Uuid
@@ -280,28 +284,28 @@ model User {
   passwordResets     PasswordResetToken[]
   customerProfile    CustomerProfile?
   addresses          Address[]
-  ownedBusinesses    Business[]           @relation("BusinessOwner")
+  ownedBusinesses    Business[]                 @relation("BusinessOwner")
   businessMembers    BusinessMember[]
-  businessDocuments  BusinessDocument[]   @relation("DocumentReviewer")
-  verifiedBusinesses Business[]           @relation("BusinessVerifier")
+  businessDocuments  BusinessDocument[]         @relation("DocumentReviewer")
+  verifiedBusinesses Business[]                 @relation("BusinessVerifier")
   partnerProfile     PartnerProfile?
   carts              Cart[]
-  orders             Order[]              @relation("OrderCustomer")
+  orders             Order[]                    @relation("OrderCustomer")
   placedOrderStatus  OrderStatusHistory[]
-  bookings           TransportBooking[]   @relation("BookingCustomer")
-  quotations         TransportQuotation[] @relation("QuotationCustomer")
+  bookings           TransportBooking[]         @relation("BookingCustomer")
+  quotations         TransportQuotation[]       @relation("QuotationCustomer")
   payments           Payment[]
   invoices           Invoice[]
   reviews            Review[]
   notifications      Notification[]
   deviceTokens       DeviceToken[]
-  supportTickets     SupportTicket[]      @relation("TicketOwner")
+  supportTickets     SupportTicket[]            @relation("TicketOwner")
   supportMessages    SupportMessage[]
   auditLogs          AuditLog[]
-  payoutsProcessed   Payout[]             @relation("PayoutProcessor")
-  staffCreated       User[]               @relation("StaffCreator")
-  createdBy          User?                @relation("StaffCreator", fields: [createdByUserId], references: [id])
-  createdByUserId    String?              @db.Uuid
+  payoutsProcessed   Payout[]                   @relation("PayoutProcessor")
+  staffCreated       User[]                     @relation("StaffCreator")
+  createdBy          User?                      @relation("StaffCreator", fields: [createdByUserId], references: [id])
+  createdByUserId    String?                    @db.Uuid
   warehouseStaff     WarehouseStaff[]
   walletTransactions PartnerWalletTransaction[] @relation("WalletActor")
 
@@ -323,8 +327,8 @@ model Role {
 }
 
 model Permission {
-  id          String @id @default(uuid()) @db.Uuid
-  key         String @unique @db.VarChar(80)
+  id          String  @id @default(uuid()) @db.Uuid
+  key         String  @unique @db.VarChar(80)
   description String?
 
   roles RolePermission[]
@@ -341,9 +345,9 @@ model UserRole {
 }
 
 model RolePermission {
-  roleId       String @db.Uuid
-  permissionId String @db.Uuid
-  role         Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([roleId, permissionId])
@@ -351,15 +355,15 @@ model RolePermission {
 }
 
 model RefreshToken {
-  id                 String    @id @default(uuid()) @db.Uuid
-  userId             String    @db.Uuid
-  tokenHash          String    @unique
-  expiresAt          DateTime
-  revokedAt          DateTime?
-  replacedByTokenId  String?   @db.Uuid
-  userAgent          String?
-  ip                 String?   @db.VarChar(60)
-  createdAt          DateTime  @default(now())
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  tokenHash         String    @unique
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?   @db.Uuid
+  userAgent         String?
+  ip                String?   @db.VarChar(60)
+  createdAt         DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -418,7 +422,7 @@ model IdempotencyKey {
   scope       String   @db.VarChar(80)
   key         String   @db.VarChar(120)
   requestHash String?
-  status      String   @db.VarChar(20) @default("IN_PROGRESS")
+  status      String   @default("IN_PROGRESS") @db.VarChar(20)
   response    Json?
   createdAt   DateTime @default(now())
   expiresAt   DateTime
@@ -427,7 +431,9 @@ model IdempotencyKey {
   @@index([expiresAt])
 }
 
-/* ------------------------------------------------- customers and business */
+/**
+ * ------------------------------------------------- customers and business
+ */
 
 model CustomerProfile {
   id               String    @id @default(uuid()) @db.Uuid
@@ -443,24 +449,24 @@ model CustomerProfile {
 }
 
 model Address {
-  id           String   @id @default(uuid()) @db.Uuid
-  userId       String   @db.Uuid
-  label        String   @db.VarChar(40) @default("Home")
-  contactName  String   @db.VarChar(120)
-  contactPhone String   @db.VarChar(20)
-  line1        String   @db.VarChar(200)
-  line2        String?  @db.VarChar(200)
-  landmark     String?  @db.VarChar(160)
-  city         String   @db.VarChar(80)
-  state        String   @db.VarChar(80)
-  pincode      String   @db.VarChar(10)
-  country      String   @db.VarChar(60) @default("India")
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  label        String    @default("Home") @db.VarChar(40)
+  contactName  String    @db.VarChar(120)
+  contactPhone String    @db.VarChar(20)
+  line1        String    @db.VarChar(200)
+  line2        String?   @db.VarChar(200)
+  landmark     String?   @db.VarChar(160)
+  city         String    @db.VarChar(80)
+  state        String    @db.VarChar(80)
+  pincode      String    @db.VarChar(10)
+  country      String    @default("India") @db.VarChar(60)
   latitude     Float?
   longitude    Float?
-  isDefault    Boolean  @default(false)
+  isDefault    Boolean   @default(false)
   deletedAt    DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -468,52 +474,115 @@ model Address {
 }
 
 model Business {
-  id                        String             @id @default(uuid()) @db.Uuid
-  ownerUserId               String             @db.Uuid
-  legalName                 String             @db.VarChar(200)
-  tradeName                 String?            @db.VarChar(200)
-  gstin                     String?            @unique @db.VarChar(20)
-  pan                       String?            @db.VarChar(15)
-  businessType              String             @db.VarChar(40)
-  contactEmail              String?            @db.VarChar(180)
-  contactPhone              String             @db.VarChar(20)
-  verificationStatus        VerificationStatus @default(PENDING)
-  verifiedAt                DateTime?
-  verifiedByUserId          String?            @db.Uuid
-  rejectionReason           String?
-  creditLimitPaise          Int                @default(0)
-  creditDays                Int                @default(0)
-  creditStatus              CreditStatus       @default(NONE)
-  logoUrl                   String?
-  createdAt                 DateTime           @default(now())
-  updatedAt                 DateTime           @updatedAt
+  id                 String             @id @default(uuid()) @db.Uuid
+  ownerUserId        String             @db.Uuid
+  legalName          String             @db.VarChar(200)
+  tradeName          String?            @db.VarChar(200)
+  gstin              String?            @unique @db.VarChar(20)
+  pan                String?            @db.VarChar(15)
+  businessType       String             @db.VarChar(40)
+  contactEmail       String?            @db.VarChar(180)
+  contactPhone       String             @db.VarChar(20)
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  verifiedByUserId   String?            @db.Uuid
+  rejectionReason    String?
+  creditLimitPaise   Int                @default(0)
+  creditDays         Int                @default(0)
+  creditStatus       CreditStatus       @default(NONE)
+  logoUrl            String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
-  owner          User                 @relation("BusinessOwner", fields: [ownerUserId], references: [id])
-  verifiedBy     User?                @relation("BusinessVerifier", fields: [verifiedByUserId], references: [id])
-  documents      BusinessDocument[]
-  members        BusinessMember[]
-  creditAccount  BusinessCreditAccount?
-  orders         Order[]
-  bookings       TransportBooking[]
-  quotations     TransportQuotation[]
-  invoices       Invoice[]
+  owner         User                   @relation("BusinessOwner", fields: [ownerUserId], references: [id])
+  verifiedBy    User?                  @relation("BusinessVerifier", fields: [verifiedByUserId], references: [id])
+  documents     BusinessDocument[]
+  members       BusinessMember[]
+  creditAccount BusinessCreditAccount?
+  orders        Order[]
+  bookings      TransportBooking[]
+  quotations    TransportQuotation[]
+  invoices      Invoice[]
+  restaurant    RestaurantProfile?
 
   @@index([verificationStatus])
   @@index([ownerUserId])
 }
 
+/**
+ * ---------------------------------------------------------- restaurant domain
+ */
+
+model RestaurantProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  businessId  String   @unique @db.Uuid
+  ownerUserId String   @db.Uuid
+  isOnline    Boolean  @default(false)
+  addressLine String?  @db.VarChar(300)
+  city        String?  @db.VarChar(120)
+  cuisines    String[]
+  openTime    String?  @db.VarChar(10)
+  closeTime   String?  @db.VarChar(10)
+  documents   Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  business   Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  categories RestaurantCategory[]
+  items      RestaurantItem[]
+
+  @@index([ownerUserId])
+}
+
+model RestaurantCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  restaurantId String   @db.Uuid
+  name         String   @db.VarChar(80)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  restaurant RestaurantProfile @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items      RestaurantItem[]
+
+  @@unique([restaurantId, name])
+}
+
+model RestaurantItem {
+  id                   String   @id @default(uuid()) @db.Uuid
+  restaurantId         String   @db.Uuid
+  categoryId           String?  @db.Uuid
+  name                 String   @db.VarChar(140)
+  description          String   @default("") @db.VarChar(500)
+  pricePaise           Int
+  discountedPricePaise Int?
+  imageUrl             String?  @db.VarChar(500)
+  isVeg                Boolean  @default(true)
+  prepTimeMinutes      Int      @default(20)
+  isAvailable          Boolean  @default(true)
+  isSoldOut            Boolean  @default(false)
+  tags                 String[]
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  restaurant RestaurantProfile   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category   RestaurantCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, categoryId])
+}
+
 model BusinessDocument {
-  id                String         @id @default(uuid()) @db.Uuid
-  businessId        String         @db.Uuid
-  type              DocumentType
-  documentNumber    String?        @db.VarChar(60)
-  fileUrl           String
-  status            DocumentStatus @default(PENDING)
-  expiresAt         DateTime?
-  reviewedByUserId  String?        @db.Uuid
-  reviewedAt        DateTime?
-  rejectionReason   String?
-  createdAt         DateTime       @default(now())
+  id               String         @id @default(uuid()) @db.Uuid
+  businessId       String         @db.Uuid
+  type             DocumentType
+  documentNumber   String?        @db.VarChar(60)
+  fileUrl          String
+  status           DocumentStatus @default(PENDING)
+  expiresAt        DateTime?
+  reviewedByUserId String?        @db.Uuid
+  reviewedAt       DateTime?
+  rejectionReason  String?
+  createdAt        DateTime       @default(now())
 
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   reviewedBy User?    @relation("DocumentReviewer", fields: [reviewedByUserId], references: [id])
@@ -522,14 +591,14 @@ model BusinessDocument {
 }
 
 model BusinessMember {
-  id          String             @id @default(uuid()) @db.Uuid
-  businessId  String             @db.Uuid
-  userId      String             @db.Uuid
-  role        BusinessMemberRole @default(VIEWER)
-  isActive    Boolean            @default(true)
-  invitedAt   DateTime           @default(now())
-  acceptedAt  DateTime?
-  createdAt   DateTime           @default(now())
+  id         String             @id @default(uuid()) @db.Uuid
+  businessId String             @db.Uuid
+  userId     String             @db.Uuid
+  role       BusinessMemberRole @default(VIEWER)
+  isActive   Boolean            @default(true)
+  invitedAt  DateTime           @default(now())
+  acceptedAt DateTime?
+  createdAt  DateTime           @default(now())
 
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -554,51 +623,53 @@ model BusinessCreditAccount {
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 }
 
-/* ------------------------------------------------------ partners and fleet */
+/**
+ * ------------------------------------------------------ partners and fleet
+ */
 
 model PartnerProfile {
-  id                    String        @id @default(uuid()) @db.Uuid
-  userId                String        @unique @db.Uuid
-  status                PartnerStatus @default(REGISTERED)
-  isOnline              Boolean       @default(false)
-  isAvailable           Boolean       @default(false)
-  currentVehicleId      String?       @db.Uuid
-  rating                Float         @default(5)
-  totalTrips            Int           @default(0)
-  completedTrips        Int           @default(0)
-  cancelledTrips        Int           @default(0)
-  totalEarningsPaise    Int           @default(0)
-  drivingLicenceNumber  String?       @db.VarChar(40)
-  drivingLicenceExpiry  DateTime?
-  dateOfBirth           DateTime?
-  experienceYears       Int           @default(0)
-  addressLine           String?
-  city                  String?       @db.VarChar(80)
-  state                 String?       @db.VarChar(80)
-  pincode               String?       @db.VarChar(10)
-  serviceAreaId         String?       @db.Uuid
-  lastLatitude          Float?
-  lastLongitude         Float?
-  lastLocationAt        DateTime?
-  lastLocationHeading   Float?
-  approvedAt            DateTime?
-  approvedByUserId      String?       @db.Uuid
-  rejectionReason       String?
-  createdAt             DateTime      @default(now())
-  updatedAt             DateTime      @updatedAt
+  id                   String        @id @default(uuid()) @db.Uuid
+  userId               String        @unique @db.Uuid
+  status               PartnerStatus @default(REGISTERED)
+  isOnline             Boolean       @default(false)
+  isAvailable          Boolean       @default(false)
+  currentVehicleId     String?       @db.Uuid
+  rating               Float         @default(5)
+  totalTrips           Int           @default(0)
+  completedTrips       Int           @default(0)
+  cancelledTrips       Int           @default(0)
+  totalEarningsPaise   Int           @default(0)
+  drivingLicenceNumber String?       @db.VarChar(40)
+  drivingLicenceExpiry DateTime?
+  dateOfBirth          DateTime?
+  experienceYears      Int           @default(0)
+  addressLine          String?
+  city                 String?       @db.VarChar(80)
+  state                String?       @db.VarChar(80)
+  pincode              String?       @db.VarChar(10)
+  serviceAreaId        String?       @db.Uuid
+  lastLatitude         Float?
+  lastLongitude        Float?
+  lastLocationAt       DateTime?
+  lastLocationHeading  Float?
+  approvedAt           DateTime?
+  approvedByUserId     String?       @db.Uuid
+  rejectionReason      String?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
 
-  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  documents        PartnerDocument[]
-  vehicles         Vehicle[]
-  bankAccount      PartnerBankAccount?
-  availability     PartnerAvailability[]
-  assignments      DriverAssignment[]
-  trips            Trip[]
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents         PartnerDocument[]
+  vehicles          Vehicle[]
+  bankAccount       PartnerBankAccount?
+  availability      PartnerAvailability[]
+  assignments       DriverAssignment[]
+  trips             Trip[]
   trackingLocations TrackingLocation[]
-  wallet           PartnerWallet?
-  payouts          Payout[]
-  commissions      Commission[]
-  serviceArea      ServiceArea?         @relation(fields: [serviceAreaId], references: [id])
+  wallet            PartnerWallet?
+  payouts           Payout[]
+  commissions       Commission[]
+  serviceArea       ServiceArea?          @relation(fields: [serviceAreaId], references: [id])
 
   @@index([status, isOnline])
   @@index([serviceAreaId])
@@ -606,18 +677,18 @@ model PartnerProfile {
 }
 
 model PartnerDocument {
-  id                String         @id @default(uuid()) @db.Uuid
-  partnerId         String         @db.Uuid
-  vehicleId         String?        @db.Uuid
-  type              DocumentType
-  documentNumber    String?        @db.VarChar(60)
-  fileUrl           String
-  status            DocumentStatus @default(PENDING)
-  expiresAt         DateTime?
-  reviewedByUserId  String?        @db.Uuid
-  reviewedAt        DateTime?
-  rejectionReason   String?
-  createdAt         DateTime       @default(now())
+  id               String         @id @default(uuid()) @db.Uuid
+  partnerId        String         @db.Uuid
+  vehicleId        String?        @db.Uuid
+  type             DocumentType
+  documentNumber   String?        @db.VarChar(60)
+  fileUrl          String
+  status           DocumentStatus @default(PENDING)
+  expiresAt        DateTime?
+  reviewedByUserId String?        @db.Uuid
+  reviewedAt       DateTime?
+  rejectionReason  String?
+  createdAt        DateTime       @default(now())
 
   partner PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
   vehicle Vehicle?       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
@@ -627,17 +698,17 @@ model PartnerDocument {
 }
 
 model PartnerBankAccount {
-  id                    String   @id @default(uuid()) @db.Uuid
-  partnerId             String   @unique @db.Uuid
-  accountHolderName     String   @db.VarChar(160)
+  id                     String   @id @default(uuid()) @db.Uuid
+  partnerId              String   @unique @db.Uuid
+  accountHolderName      String   @db.VarChar(160)
   accountNumberEncrypted String
-  accountNumberLast4    String   @db.VarChar(4)
-  ifscCode              String   @db.VarChar(20)
-  bankName              String   @db.VarChar(160)
-  branch                String?  @db.VarChar(160)
-  isVerified            Boolean  @default(false)
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  accountNumberLast4     String   @db.VarChar(4)
+  ifscCode               String   @db.VarChar(20)
+  bankName               String   @db.VarChar(160)
+  branch                 String?  @db.VarChar(160)
+  isVerified             Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
   partner PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
 }
@@ -681,52 +752,54 @@ model VehicleCategory {
 }
 
 model Vehicle {
-  id                 String         @id @default(uuid()) @db.Uuid
-  partnerId          String         @db.Uuid
-  categoryId         String         @db.Uuid
-  registrationNumber String         @unique @db.VarChar(20)
-  make               String?        @db.VarChar(60)
-  model              String?        @db.VarChar(60)
+  id                 String             @id @default(uuid()) @db.Uuid
+  partnerId          String             @db.Uuid
+  categoryId         String             @db.Uuid
+  registrationNumber String             @unique @db.VarChar(20)
+  make               String?            @db.VarChar(60)
+  model              String?            @db.VarChar(60)
   capacityKg         Int
-  bodyType           String?        @db.VarChar(60)
+  bodyType           String?            @db.VarChar(60)
   verificationStatus VerificationStatus @default(PENDING)
-  isActive           Boolean        @default(true)
+  isActive           Boolean            @default(true)
   insuranceExpiry    DateTime?
   fitnessExpiry      DateTime?
   permitExpiry       DateTime?
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
-  partner      PartnerProfile    @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-  category     VehicleCategory   @relation(fields: [categoryId], references: [id])
-  documents    PartnerDocument[]
-  assignments  DriverAssignment[]
-  bookings     TransportBooking[]
-  trips        Trip[]
+  partner     PartnerProfile     @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  category    VehicleCategory    @relation(fields: [categoryId], references: [id])
+  documents   PartnerDocument[]
+  assignments DriverAssignment[]
+  bookings    TransportBooking[]
+  trips       Trip[]
 
   @@index([categoryId, isActive])
   @@index([partnerId])
 }
 
 model ServiceArea {
-  id                       String   @id @default(uuid()) @db.Uuid
-  name                     String   @db.VarChar(120)
-  city                     String   @db.VarChar(80)
-  state                    String   @db.VarChar(80)
-  pincodePrefix            String?  @db.VarChar(10)
-  deliveryFeePaise         Int      @default(0)
-  freeDeliveryThresholdPaise Int    @default(0)
-  polygon                  Json?
-  isActive                 Boolean  @default(true)
-  createdAt                DateTime @default(now())
+  id                         String   @id @default(uuid()) @db.Uuid
+  name                       String   @db.VarChar(120)
+  city                       String   @db.VarChar(80)
+  state                      String   @db.VarChar(80)
+  pincodePrefix              String?  @db.VarChar(10)
+  deliveryFeePaise           Int      @default(0)
+  freeDeliveryThresholdPaise Int      @default(0)
+  polygon                    Json?
+  isActive                   Boolean  @default(true)
+  createdAt                  DateTime @default(now())
 
-  warehouses   Warehouse[]
-  partners     PartnerProfile[]
+  warehouses Warehouse[]
+  partners   PartnerProfile[]
 
   @@index([city, isActive])
 }
 
-/* ---------------------------------------------------- catalogue and stock */
+/**
+ * ---------------------------------------------------- catalogue and stock
+ */
 
 model ProductCategory {
   id          String   @id @default(uuid()) @db.Uuid
@@ -758,39 +831,39 @@ model Brand {
 }
 
 model Product {
-  id              String        @id @default(uuid()) @db.Uuid
-  sku             String        @unique @db.VarChar(60)
-  name            String        @db.VarChar(180)
-  slug            String        @unique @db.VarChar(200)
-  description     String
-  shortDescription String?      @db.VarChar(300)
-  categoryId      String        @db.Uuid
-  brandId         String?       @db.Uuid
-  brandName       String?       @db.VarChar(100)
-  grade           String?       @db.VarChar(60)
-  unit            String        @db.VarChar(20)
-  packSize        String?       @db.VarChar(60)
-  gstPercent      Float         @default(5)
-  minOrderQty     Int           @default(1)
-  maxOrderQty     Int?
-  isPerishable    Boolean       @default(false)
-  shelfLifeDays   Int?
-  status          ProductStatus @default(DRAFT)
-  attributes      Json?
-  createdByUserId String?       @db.Uuid
-  deletedAt       DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id               String        @id @default(uuid()) @db.Uuid
+  sku              String        @unique @db.VarChar(60)
+  name             String        @db.VarChar(180)
+  slug             String        @unique @db.VarChar(200)
+  description      String
+  shortDescription String?       @db.VarChar(300)
+  categoryId       String        @db.Uuid
+  brandId          String?       @db.Uuid
+  brandName        String?       @db.VarChar(100)
+  grade            String?       @db.VarChar(60)
+  unit             String        @db.VarChar(20)
+  packSize         String?       @db.VarChar(60)
+  gstPercent       Float         @default(5)
+  minOrderQty      Int           @default(1)
+  maxOrderQty      Int?
+  isPerishable     Boolean       @default(false)
+  shelfLifeDays    Int?
+  status           ProductStatus @default(DRAFT)
+  attributes       Json?
+  createdByUserId  String?       @db.Uuid
+  deletedAt        DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
-  category  ProductCategory @relation(fields: [categoryId], references: [id])
-  brand     Brand?          @relation(fields: [brandId], references: [id])
-  images    ProductImage[]
-  variants  ProductVariant[]
-  prices    ProductPrice[]
-  inventory Inventory[]
-  cartItems CartItem[]
+  category   ProductCategory  @relation(fields: [categoryId], references: [id])
+  brand      Brand?           @relation(fields: [brandId], references: [id])
+  images     ProductImage[]
+  variants   ProductVariant[]
+  prices     ProductPrice[]
+  inventory  Inventory[]
+  cartItems  CartItem[]
   orderItems OrderItem[]
-  reviews   Review[]
+  reviews    Review[]
 
   @@index([categoryId, status])
   @@index([status, createdAt])
@@ -810,12 +883,12 @@ model ProductImage {
 }
 
 model ProductVariant {
-  id         String  @id @default(uuid()) @db.Uuid
-  productId  String  @db.Uuid
-  name       String  @db.VarChar(120)
-  sku        String  @unique @db.VarChar(60)
+  id         String   @id @default(uuid()) @db.Uuid
+  productId  String   @db.Uuid
+  name       String   @db.VarChar(120)
+  sku        String   @unique @db.VarChar(60)
   attributes Json?
-  isActive   Boolean @default(true)
+  isActive   Boolean  @default(true)
   createdAt  DateTime @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -841,23 +914,23 @@ model ProductPrice {
 }
 
 model Warehouse {
-  id             String   @id @default(uuid()) @db.Uuid
-  code           String   @unique @db.VarChar(40)
-  name           String   @db.VarChar(140)
-  addressLine    String
-  city           String   @db.VarChar(80)
-  state          String   @db.VarChar(80)
-  pincode        String   @db.VarChar(10)
-  latitude       Float?
-  longitude      Float?
-  contactName    String?  @db.VarChar(120)
-  contactPhone   String?  @db.VarChar(20)
-  serviceAreaId  String?  @db.Uuid
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String   @id @default(uuid()) @db.Uuid
+  code          String   @unique @db.VarChar(40)
+  name          String   @db.VarChar(140)
+  addressLine   String
+  city          String   @db.VarChar(80)
+  state         String   @db.VarChar(80)
+  pincode       String   @db.VarChar(10)
+  latitude      Float?
+  longitude     Float?
+  contactName   String?  @db.VarChar(120)
+  contactPhone  String?  @db.VarChar(20)
+  serviceAreaId String?  @db.Uuid
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  serviceArea ServiceArea? @relation(fields: [serviceAreaId], references: [id])
+  serviceArea ServiceArea?     @relation(fields: [serviceAreaId], references: [id])
   inventory   Inventory[]
   shipments   Shipment[]
   staff       WarehouseStaff[]
@@ -867,7 +940,7 @@ model WarehouseStaff {
   id          String   @id @default(uuid()) @db.Uuid
   warehouseId String   @db.Uuid
   userId      String   @db.Uuid
-  role        String   @db.VarChar(40) @default("OPERATOR")
+  role        String   @default("OPERATOR") @db.VarChar(40)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
 
@@ -878,14 +951,14 @@ model WarehouseStaff {
 }
 
 model Inventory {
-  id            String   @id @default(uuid()) @db.Uuid
-  warehouseId   String   @db.Uuid
-  productId     String   @db.Uuid
-  onHandQty     Int      @default(0)
-  reservedQty   Int      @default(0)
-  reorderLevel  Int      @default(0)
-  updatedAt     DateTime @updatedAt
-  createdAt     DateTime @default(now())
+  id           String   @id @default(uuid()) @db.Uuid
+  warehouseId  String   @db.Uuid
+  productId    String   @db.Uuid
+  onHandQty    Int      @default(0)
+  reservedQty  Int      @default(0)
+  reorderLevel Int      @default(0)
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
 
   warehouse Warehouse        @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
   product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -927,7 +1000,9 @@ model StockMovement {
   @@index([referenceType, referenceId])
 }
 
-/* -------------------------------------------------------------- commerce */
+/**
+ * -------------------------------------------------------------- commerce
+ */
 
 model Cart {
   id          String      @id @default(uuid()) @db.Uuid
@@ -957,21 +1032,21 @@ model CartItem {
 }
 
 model Coupon {
-  id                String          @id @default(uuid()) @db.Uuid
-  code              String          @unique @db.VarChar(40)
-  description       String?
-  discountType      String          @db.VarChar(20)
-  discountValue     Int
-  maxDiscountPaise  Int?
-  minOrderPaise     Int             @default(0)
-  usageLimit        Int?
-  usedCount         Int             @default(0)
-  perUserLimit      Int             @default(1)
-  startsAt          DateTime
-  endsAt            DateTime
-  isActive          Boolean         @default(true)
-  appliesTo         CouponAppliesTo @default(ALL)
-  createdAt         DateTime        @default(now())
+  id               String          @id @default(uuid()) @db.Uuid
+  code             String          @unique @db.VarChar(40)
+  description      String?
+  discountType     String          @db.VarChar(20)
+  discountValue    Int
+  maxDiscountPaise Int?
+  minOrderPaise    Int             @default(0)
+  usageLimit       Int?
+  usedCount        Int             @default(0)
+  perUserLimit     Int             @default(1)
+  startsAt         DateTime
+  endsAt           DateTime
+  isActive         Boolean         @default(true)
+  appliesTo        CouponAppliesTo @default(ALL)
+  createdAt        DateTime        @default(now())
 
   redemptions CouponRedemption[]
 
@@ -1020,39 +1095,39 @@ model Order {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
-  customer User                 @relation("OrderCustomer", fields: [customerId], references: [id])
-  business Business?            @relation(fields: [businessId], references: [id])
-  items    OrderItem[]
-  statusHistory OrderStatusHistory[]
-  shipments Shipment[]
-  payments Payment[]
-  invoices Invoice[]
-  returns  ReturnRequest[]
-  reviews  Review[]
+  customer       User                 @relation("OrderCustomer", fields: [customerId], references: [id])
+  business       Business?            @relation(fields: [businessId], references: [id])
+  items          OrderItem[]
+  statusHistory  OrderStatusHistory[]
+  shipments      Shipment[]
+  payments       Payment[]
+  invoices       Invoice[]
+  returns        ReturnRequest[]
+  reviews        Review[]
   supportTickets SupportTicket[]
-  bookings TransportBooking[]
-  commissions Commission[]
+  bookings       TransportBooking[]
+  commissions    Commission[]
   trackingEvents TrackingEvent[]
 
+  @@unique([customerId, idempotencyKey])
   @@index([customerId, placedAt])
   @@index([status, placedAt])
   @@index([orderType, placedAt])
-  @@unique([customerId, idempotencyKey])
 }
 
 model OrderItem {
-  id             String    @id @default(uuid()) @db.Uuid
-  orderId        String    @db.Uuid
+  id             String         @id @default(uuid()) @db.Uuid
+  orderId        String         @db.Uuid
   shipmentItems  ShipmentItem[]
-  productId      String    @db.Uuid
-  productName    String    @db.VarChar(200)
-  sku            String    @db.VarChar(60)
-  unit           String    @db.VarChar(20)
+  productId      String         @db.Uuid
+  productName    String         @db.VarChar(200)
+  sku            String         @db.VarChar(60)
+  unit           String         @db.VarChar(20)
   quantity       Int
   unitPricePaise Int
-  priceTier      PriceTier @default(RETAIL)
-  taxPercent     Float     @default(0)
-  taxPaise       Int       @default(0)
+  priceTier      PriceTier      @default(RETAIL)
+  taxPercent     Float          @default(0)
+  taxPaise       Int            @default(0)
   lineTotalPaise Int
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -1113,17 +1188,17 @@ model ShipmentItem {
 }
 
 model ReturnRequest {
-  id                 String   @id @default(uuid()) @db.Uuid
-  orderId            String   @db.Uuid
-  requestedByUserId  String   @db.Uuid
-  reason             String
-  status             String   @db.VarChar(30) @default("REQUESTED")
-  items              Json
-  refundAmountPaise  Int?
-  resolvedByUserId   String?  @db.Uuid
-  resolutionNote     String?
-  createdAt          DateTime @default(now())
-  resolvedAt         DateTime?
+  id                String    @id @default(uuid()) @db.Uuid
+  orderId           String    @db.Uuid
+  requestedByUserId String    @db.Uuid
+  reason            String
+  status            String    @default("REQUESTED") @db.VarChar(30)
+  items             Json
+  refundAmountPaise Int?
+  resolvedByUserId  String?   @db.Uuid
+  resolutionNote    String?
+  createdAt         DateTime  @default(now())
+  resolvedAt        DateTime?
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
@@ -1132,83 +1207,85 @@ model ReturnRequest {
 }
 
 model RecurringOrder {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String   @db.Uuid
-  businessId    String?  @db.Uuid
-  name          String   @db.VarChar(120)
-  frequency     String   @db.VarChar(20)
-  intervalDays  Int      @default(7)
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @db.Uuid
+  businessId    String?       @db.Uuid
+  name          String        @db.VarChar(120)
+  frequency     String        @db.VarChar(20)
+  intervalDays  Int           @default(7)
   nextRunAt     DateTime
   items         Json
-  addressId     String   @db.Uuid
+  addressId     String        @db.Uuid
   paymentMethod PaymentMethod @default(COD)
-  isActive      Boolean  @default(true)
+  isActive      Boolean       @default(true)
   lastRunAt     DateTime?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@index([nextRunAt, isActive])
   @@index([userId])
 }
 
-/* -------------------------------------------------------------- logistics */
+/**
+ * -------------------------------------------------------------- logistics
+ */
 
 model TransportBooking {
-  id                      String        @id @default(uuid()) @db.Uuid
-  bookingNumber           String        @unique @db.VarChar(40)
-  bookingType             BookingType
-  status                  BookingStatus @default(PENDING_ASSIGNMENT)
-  customerId              String        @db.Uuid
-  businessId              String?       @db.Uuid
-  orderId                 String?       @db.Uuid
-  vehicleCategoryId       String        @db.Uuid
-  vehicleCount            Int           @default(1)
-  distanceKm              Float         @default(0)
-  estimatedDurationMinutes Int          @default(0)
-  baseFarePaise           Int           @default(0)
-  distanceFarePaise       Int           @default(0)
-  weightFarePaise         Int           @default(0)
-  loadingChargePaise      Int           @default(0)
-  waitingChargePaise      Int           @default(0)
-  platformFeePaise        Int           @default(0)
-  taxPaise                Int           @default(0)
-  totalPaise              Int           @default(0)
-  platformCommissionPaise Int           @default(0)
-  partnerEarningPaise     Int           @default(0)
-  paymentMethod           PaymentMethod @default(COD)
-  paymentStatus           PaymentStatus @default(PENDING)
-  scheduledAt             DateTime?
-  pickupWindowStart       DateTime?
-  pickupWindowEnd         DateTime?
-  notes                   String?
-  quotationId             String?       @unique @db.Uuid
-  assignedPartnerId       String?       @db.Uuid
-  vehicleId               String?       @db.Uuid
-  offerExpiresAt          DateTime?
-  idempotencyKey          String?       @db.VarChar(120)
-  cancelledAt             DateTime?
-  cancelReason            String?
-  completedAt             DateTime?
-  createdAt               DateTime      @default(now())
-  updatedAt               DateTime      @updatedAt
+  id                       String        @id @default(uuid()) @db.Uuid
+  bookingNumber            String        @unique @db.VarChar(40)
+  bookingType              BookingType
+  status                   BookingStatus @default(PENDING_ASSIGNMENT)
+  customerId               String        @db.Uuid
+  businessId               String?       @db.Uuid
+  orderId                  String?       @db.Uuid
+  vehicleCategoryId        String        @db.Uuid
+  vehicleCount             Int           @default(1)
+  distanceKm               Float         @default(0)
+  estimatedDurationMinutes Int           @default(0)
+  baseFarePaise            Int           @default(0)
+  distanceFarePaise        Int           @default(0)
+  weightFarePaise          Int           @default(0)
+  loadingChargePaise       Int           @default(0)
+  waitingChargePaise       Int           @default(0)
+  platformFeePaise         Int           @default(0)
+  taxPaise                 Int           @default(0)
+  totalPaise               Int           @default(0)
+  platformCommissionPaise  Int           @default(0)
+  partnerEarningPaise      Int           @default(0)
+  paymentMethod            PaymentMethod @default(COD)
+  paymentStatus            PaymentStatus @default(PENDING)
+  scheduledAt              DateTime?
+  pickupWindowStart        DateTime?
+  pickupWindowEnd          DateTime?
+  notes                    String?
+  quotationId              String?       @unique @db.Uuid
+  assignedPartnerId        String?       @db.Uuid
+  vehicleId                String?       @db.Uuid
+  offerExpiresAt           DateTime?
+  idempotencyKey           String?       @db.VarChar(120)
+  cancelledAt              DateTime?
+  cancelReason             String?
+  completedAt              DateTime?
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
 
-  customer        User               @relation("BookingCustomer", fields: [customerId], references: [id])
-  business        Business?          @relation(fields: [businessId], references: [id])
-  order           Order?             @relation(fields: [orderId], references: [id])
-  vehicleCategory VehicleCategory    @relation(fields: [vehicleCategoryId], references: [id])
-  vehicle         Vehicle?           @relation(fields: [vehicleId], references: [id])
-  cargo           CargoDetail?
-  stops           BookingStop[]
-  assignments     DriverAssignment[]
-  trip            Trip?
+  customer          User                @relation("BookingCustomer", fields: [customerId], references: [id])
+  business          Business?           @relation(fields: [businessId], references: [id])
+  order             Order?              @relation(fields: [orderId], references: [id])
+  vehicleCategory   VehicleCategory     @relation(fields: [vehicleCategoryId], references: [id])
+  vehicle           Vehicle?            @relation(fields: [vehicleId], references: [id])
+  cargo             CargoDetail?
+  stops             BookingStop[]
+  assignments       DriverAssignment[]
+  trip              Trip?
   trackingLocations TrackingLocation[]
-  timeline        TrackingEvent[]
-  quotation       TransportQuotation? @relation("BookingQuotation", fields: [quotationId], references: [id])
-  payments        Payment[]
-  invoices        Invoice[]
-  commissions     Commission[]
-  shipment        Shipment?
-  supportTickets  SupportTicket[]
+  timeline          TrackingEvent[]
+  quotation         TransportQuotation? @relation("BookingQuotation", fields: [quotationId], references: [id])
+  payments          Payment[]
+  invoices          Invoice[]
+  commissions       Commission[]
+  shipment          Shipment?
+  supportTickets    SupportTicket[]
 
   @@unique([customerId, idempotencyKey])
   @@index([status, createdAt])
@@ -1218,40 +1295,40 @@ model TransportBooking {
 }
 
 model CargoDetail {
-  id                   String  @id @default(uuid()) @db.Uuid
-  bookingId            String  @unique @db.Uuid
-  cargoCategory        String  @db.VarChar(60)
-  description          String
-  weightKg             Float
-  quantity             Int
-  packages             Int?
-  lengthCm             Float?
-  widthCm              Float?
-  heightCm             Float?
-  isFragile            Boolean @default(false)
+  id                    String  @id @default(uuid()) @db.Uuid
+  bookingId             String  @unique @db.Uuid
+  cargoCategory         String  @db.VarChar(60)
+  description           String
+  weightKg              Float
+  quantity              Int
+  packages              Int?
+  lengthCm              Float?
+  widthCm               Float?
+  heightCm              Float?
+  isFragile             Boolean @default(false)
   requiresRefrigeration Boolean @default(false)
-  specialInstructions  String?
+  specialInstructions   String?
 
   booking TransportBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }
 
 model BookingStop {
-  id           String    @id @default(uuid()) @db.Uuid
-  bookingId    String    @db.Uuid
-  sequence     Int
-  type         StopType
-  contactName  String    @db.VarChar(120)
-  contactPhone String    @db.VarChar(20)
-  addressLine  String
-  city         String    @db.VarChar(80)
-  state        String    @db.VarChar(80)
-  pincode      String    @db.VarChar(10)
-  latitude     Float
-  longitude    Float
-  scheduledAt  DateTime?
-  notes        String?
-  completedAt  DateTime?
-  otpHash      String?
+  id            String    @id @default(uuid()) @db.Uuid
+  bookingId     String    @db.Uuid
+  sequence      Int
+  type          StopType
+  contactName   String    @db.VarChar(120)
+  contactPhone  String    @db.VarChar(20)
+  addressLine   String
+  city          String    @db.VarChar(80)
+  state         String    @db.VarChar(80)
+  pincode       String    @db.VarChar(10)
+  latitude      Float
+  longitude     Float
+  scheduledAt   DateTime?
+  notes         String?
+  completedAt   DateTime?
+  otpHash       String?
   otpVerifiedAt DateTime?
 
   booking TransportBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
@@ -1261,17 +1338,17 @@ model BookingStop {
 }
 
 model DriverAssignment {
-  id                String      @id @default(uuid()) @db.Uuid
-  bookingId         String      @db.Uuid
-  partnerId         String      @db.Uuid
-  vehicleId         String      @db.Uuid
-  status            OfferStatus @default(PENDING)
-  assignedByUserId  String?     @db.Uuid
-  assignedAt        DateTime    @default(now())
-  respondedAt       DateTime?
-  acceptedAt        DateTime?
-  rejectionReason   String?
-  expiresAt         DateTime?
+  id               String      @id @default(uuid()) @db.Uuid
+  bookingId        String      @db.Uuid
+  partnerId        String      @db.Uuid
+  vehicleId        String      @db.Uuid
+  status           OfferStatus @default(PENDING)
+  assignedByUserId String?     @db.Uuid
+  assignedAt       DateTime    @default(now())
+  respondedAt      DateTime?
+  acceptedAt       DateTime?
+  rejectionReason  String?
+  expiresAt        DateTime?
 
   booking TransportBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   partner PartnerProfile   @relation(fields: [partnerId], references: [id])
@@ -1295,11 +1372,11 @@ model Trip {
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
-  booking       TransportBooking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  partner       PartnerProfile     @relation(fields: [partnerId], references: [id])
-  vehicle       Vehicle            @relation(fields: [vehicleId], references: [id])
-  statusHistory TripStatusHistory[]
-  locations     TrackingLocation[]
+  booking         TransportBooking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  partner         PartnerProfile      @relation(fields: [partnerId], references: [id])
+  vehicle         Vehicle             @relation(fields: [vehicleId], references: [id])
+  statusHistory   TripStatusHistory[]
+  locations       TrackingLocation[]
   proofOfDelivery ProofOfDelivery?
 
   @@index([partnerId, status])
@@ -1321,18 +1398,18 @@ model TripStatusHistory {
 }
 
 model TrackingLocation {
-  id              String   @id @default(uuid()) @db.Uuid
-  bookingId       String   @db.Uuid
-  tripId          String?  @db.Uuid
-  partnerId       String   @db.Uuid
-  latitude        Float
-  longitude       Float
-  heading         Float?
-  speedKph        Float?
-  accuracyMeters  Float?
-  recordedAt      DateTime
-  clientEventId   String?  @db.VarChar(80)
-  createdAt       DateTime @default(now())
+  id             String   @id @default(uuid()) @db.Uuid
+  bookingId      String   @db.Uuid
+  tripId         String?  @db.Uuid
+  partnerId      String   @db.Uuid
+  latitude       Float
+  longitude      Float
+  heading        Float?
+  speedKph       Float?
+  accuracyMeters Float?
+  recordedAt     DateTime
+  clientEventId  String?  @db.VarChar(80)
+  createdAt      DateTime @default(now())
 
   booking TransportBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   trip    Trip?            @relation(fields: [tripId], references: [id], onDelete: Cascade)
@@ -1366,49 +1443,51 @@ model TrackingEvent {
 }
 
 model ProofOfDelivery {
-  id             String   @id @default(uuid()) @db.Uuid
-  tripId         String   @unique @db.Uuid
-  photoUrl       String?
-  signatureUrl   String?
-  receiverName   String   @db.VarChar(120)
-  receiverPhone  String?  @db.VarChar(20)
-  otpVerified    Boolean  @default(false)
-  notes          String?
-  latitude       Float?
-  longitude      Float?
-  deliveredAt    DateTime @default(now())
+  id            String   @id @default(uuid()) @db.Uuid
+  tripId        String   @unique @db.Uuid
+  photoUrl      String?
+  signatureUrl  String?
+  receiverName  String   @db.VarChar(120)
+  receiverPhone String?  @db.VarChar(20)
+  otpVerified   Boolean  @default(false)
+  notes         String?
+  latitude      Float?
+  longitude     Float?
+  deliveredAt   DateTime @default(now())
 
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 }
 
 model TransportQuotation {
-  id                String           @id @default(uuid()) @db.Uuid
-  quotationNumber   String           @unique @db.VarChar(40)
-  status            QuotationStatus  @default(REQUESTED)
-  customerId        String           @db.Uuid
-  businessId        String?          @db.Uuid
-  bookingId         String?          @db.Uuid
-  orderId           String?          @db.Uuid
-  amountPaise       Int              @default(0)
-  taxPaise          Int              @default(0)
-  totalPaise        Int              @default(0)
+  id                String          @id @default(uuid()) @db.Uuid
+  quotationNumber   String          @unique @db.VarChar(40)
+  status            QuotationStatus @default(REQUESTED)
+  customerId        String          @db.Uuid
+  businessId        String?         @db.Uuid
+  bookingId         String?         @db.Uuid
+  orderId           String?         @db.Uuid
+  amountPaise       Int             @default(0)
+  taxPaise          Int             @default(0)
+  totalPaise        Int             @default(0)
   validUntil        DateTime
   notes             String?
   requestedPickupAt DateTime?
-  respondedByUserId String?          @db.Uuid
+  respondedByUserId String?         @db.Uuid
   respondedAt       DateTime?
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
-  customer User?            @relation("QuotationCustomer", fields: [customerId], references: [id])
-  business Business?        @relation(fields: [businessId], references: [id])
+  customer User?             @relation("QuotationCustomer", fields: [customerId], references: [id])
+  business Business?         @relation(fields: [businessId], references: [id])
   booking  TransportBooking? @relation("BookingQuotation")
 
   @@index([customerId, status])
   @@index([status, createdAt])
 }
 
-/* ---------------------------------------------------------------- finance */
+/**
+ * ---------------------------------------------------------------- finance
+ */
 
 model Payment {
   id                String        @id @default(uuid()) @db.Uuid
@@ -1442,16 +1521,16 @@ model Payment {
 }
 
 model Refund {
-  id              String   @id @default(uuid()) @db.Uuid
-  refundNumber    String   @unique @db.VarChar(40)
-  paymentId       String   @db.Uuid
-  amountPaise     Int
-  reason          String
-  status          String   @db.VarChar(30) @default("PENDING")
-  providerRefundId String?
-  processedByUserId String? @db.Uuid
-  processedAt     DateTime?
-  createdAt       DateTime @default(now())
+  id                String    @id @default(uuid()) @db.Uuid
+  refundNumber      String    @unique @db.VarChar(40)
+  paymentId         String    @db.Uuid
+  amountPaise       Int
+  reason            String
+  status            String    @default("PENDING") @db.VarChar(30)
+  providerRefundId  String?
+  processedByUserId String?   @db.Uuid
+  processedAt       DateTime?
+  createdAt         DateTime  @default(now())
 
   payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
 
@@ -1493,15 +1572,15 @@ model Invoice {
 }
 
 model InvoiceLine {
-  id             String @id @default(uuid()) @db.Uuid
-  invoiceId      String @db.Uuid
-  description    String @db.VarChar(240)
+  id             String  @id @default(uuid()) @db.Uuid
+  invoiceId      String  @db.Uuid
+  description    String  @db.VarChar(240)
   hsnCode        String? @db.VarChar(20)
   quantity       Float
-  unit           String @db.VarChar(20) @default("unit")
+  unit           String  @default("unit") @db.VarChar(20)
   unitPricePaise Int
-  taxPercent     Float  @default(0)
-  taxPaise       Int    @default(0)
+  taxPercent     Float   @default(0)
+  taxPaise       Int     @default(0)
   totalPaise     Int
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
@@ -1510,17 +1589,17 @@ model InvoiceLine {
 }
 
 model Commission {
-  id                 String   @id @default(uuid()) @db.Uuid
-  bookingId          String?  @db.Uuid
-  orderId            String?  @db.Uuid
-  partnerId          String?  @db.Uuid
-  grossPaise         Int
-  commissionPercent  Float
-  commissionPaise    Int
+  id                  String    @id @default(uuid()) @db.Uuid
+  bookingId           String?   @db.Uuid
+  orderId             String?   @db.Uuid
+  partnerId           String?   @db.Uuid
+  grossPaise          Int
+  commissionPercent   Float
+  commissionPaise     Int
   partnerEarningPaise Int
-  status             String   @db.VarChar(30) @default("PENDING")
-  settledAt          DateTime?
-  createdAt          DateTime @default(now())
+  status              String    @default("PENDING") @db.VarChar(30)
+  settledAt           DateTime?
+  createdAt           DateTime  @default(now())
 
   booking TransportBooking? @relation(fields: [bookingId], references: [id])
   order   Order?            @relation(fields: [orderId], references: [id])
@@ -1531,29 +1610,29 @@ model Commission {
 }
 
 model PartnerWallet {
-  id              String   @id @default(uuid()) @db.Uuid
-  partnerId       String   @unique @db.Uuid
-  balancePaise    Int      @default(0)
-  pendingPaise    Int      @default(0)
-  lifetimePaidPaise Int    @default(0)
-  updatedAt       DateTime @updatedAt
-  createdAt       DateTime @default(now())
+  id                String   @id @default(uuid()) @db.Uuid
+  partnerId         String   @unique @db.Uuid
+  balancePaise      Int      @default(0)
+  pendingPaise      Int      @default(0)
+  lifetimePaidPaise Int      @default(0)
+  updatedAt         DateTime @updatedAt
+  createdAt         DateTime @default(now())
 
   partner      PartnerProfile             @relation(fields: [partnerId], references: [id], onDelete: Cascade)
   transactions PartnerWalletTransaction[]
 }
 
 model PartnerWalletTransaction {
-  id               String                @id @default(uuid()) @db.Uuid
-  walletId         String                @db.Uuid
-  type             WalletTransactionType
-  amountPaise      Int
+  id                String                @id @default(uuid()) @db.Uuid
+  walletId          String                @db.Uuid
+  type              WalletTransactionType
+  amountPaise       Int
   balanceAfterPaise Int
-  referenceType    String?               @db.VarChar(40)
-  referenceId      String?               @db.Uuid
-  description      String
-  actorUserId      String?               @db.Uuid
-  createdAt        DateTime              @default(now())
+  referenceType     String?               @db.VarChar(40)
+  referenceId       String?               @db.Uuid
+  description       String
+  actorUserId       String?               @db.Uuid
+  createdAt         DateTime              @default(now())
 
   wallet PartnerWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
   actor  User?         @relation("WalletActor", fields: [actorUserId], references: [id])
@@ -1562,17 +1641,17 @@ model PartnerWalletTransaction {
 }
 
 model Payout {
-  id               String       @id @default(uuid()) @db.Uuid
-  payoutNumber     String       @unique @db.VarChar(40)
-  partnerId        String       @db.Uuid
-  amountPaise      Int
-  status           PayoutStatus @default(REQUESTED)
-  requestedAt      DateTime     @default(now())
-  processedAt      DateTime?
-  processedByUserId String?     @db.Uuid
-  reference        String?      @db.VarChar(80)
-  note             String?
-  createdAt        DateTime     @default(now())
+  id                String       @id @default(uuid()) @db.Uuid
+  payoutNumber      String       @unique @db.VarChar(40)
+  partnerId         String       @db.Uuid
+  amountPaise       Int
+  status            PayoutStatus @default(REQUESTED)
+  requestedAt       DateTime     @default(now())
+  processedAt       DateTime?
+  processedByUserId String?      @db.Uuid
+  reference         String?      @db.VarChar(80)
+  note              String?
+  createdAt         DateTime     @default(now())
 
   partner     PartnerProfile @relation(fields: [partnerId], references: [id])
   processedBy User?          @relation("PayoutProcessor", fields: [processedByUserId], references: [id])
@@ -1603,14 +1682,16 @@ model Setting {
   updatedAt       DateTime @updatedAt
 }
 
-/* ---------------------------------------------- notifications and support */
+/**
+ * ---------------------------------------------- notifications and support
+ */
 
 model Notification {
   id        String              @id @default(uuid()) @db.Uuid
   userId    String              @db.Uuid
   title     String              @db.VarChar(160)
   body      String
-  type      String              @db.VarChar(60) @default("GENERAL")
+  type      String              @default("GENERAL") @db.VarChar(60)
   channel   NotificationChannel @default(IN_APP)
   isRead    Boolean             @default(false)
   readAt    DateTime?
@@ -1671,10 +1752,10 @@ model SupportTicket {
   updatedAt        DateTime        @updatedAt
   closedAt         DateTime?
 
-  user      User             @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
-  order     Order?           @relation(fields: [relatedOrderId], references: [id])
-  booking   TransportBooking? @relation(fields: [relatedBookingId], references: [id])
-  messages  SupportMessage[]
+  user     User              @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
+  order    Order?            @relation(fields: [relatedOrderId], references: [id])
+  booking  TransportBooking? @relation(fields: [relatedBookingId], references: [id])
+  messages SupportMessage[]
 
   @@index([status, priority])
   @@index([userId])

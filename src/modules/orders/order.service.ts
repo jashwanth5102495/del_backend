@@ -240,6 +240,11 @@ export const orderService = {
 
     await recordAudit({ action: "order.created", entityType: "Order", entityId: created.id, after: { totalPaise, orderType }, userId });
 
+    // Push the new order straight to the restaurant console when it belongs to one.
+    await import("../restaurants/restaurant.service")
+      .then(({ restaurantService }) => restaurantService.notifyNewOrder(created.id))
+      .catch((error) => logger.warn({ err: error, orderId: created.id }, "restaurant order notification skipped"));
+
     if (input.paymentMethod !== "RAZORPAY") {
       await import("../invoices/invoice.service")
         .then(({ invoiceService }) => invoiceService.ensureForOrder(created.id))

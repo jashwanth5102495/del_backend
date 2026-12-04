@@ -79,13 +79,13 @@ export const authService = {
     return issueSession(user, meta);
   },
 
-  async requestOtp(phone: string, purpose: "LOGIN" | "REGISTER") {
+  async requestOtp(phone: string, purpose: "LOGIN" | "REGISTER", countryCode?: string) {
     if (purpose === "LOGIN") {
       const user = await authRepository.findByPhone(phone);
       if (!user) throw AppError.notFound("Account with this mobile number");
       if (user.status !== "ACTIVE") throw AppError.forbidden(`Your account is ${user.status.toLowerCase()}`);
     }
-    return requestOtp(phone, purpose);
+    return requestOtp(phone, purpose, countryCode);
   },
 
   async verifyOtp(phone: string, otp: string, purpose: "LOGIN" | "REGISTER", meta: { userAgent?: string; ip?: string }) {
@@ -128,7 +128,7 @@ export const authService = {
             ownerUserId: user.id,
             legalName: input.businessName ?? input.fullName,
             gstin: input.gstin ?? null,
-            businessType: "OTHER",
+            businessType: input.businessType ?? "OTHER",
             contactPhone: input.phone,
             contactEmail: input.email ?? null,
             verificationStatus: "PENDING",

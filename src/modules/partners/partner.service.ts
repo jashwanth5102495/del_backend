@@ -264,7 +264,7 @@ export const partnerService = {
     const partner = await prisma.partnerProfile.findUnique({ where: { userId } });
     if (!partner) throw AppError.notFound("Partner profile");
     if (isOnline && partner.status !== "VERIFIED") {
-      throw AppError.forbidden("Your account must be verified before you can go online");
+      throw AppError.forbidden("Your account must be verified before you can go on duty");
     }
     const updated = await prisma.partnerProfile.update({
       where: { id: partner.id },
@@ -276,6 +276,13 @@ export const partnerService = {
           : {}),
       },
     });
+    // Going off duty withdraws every pending offer so no stale request is left open.
+    if (!isOnline) {
+      await prisma.driverAssignment.updateMany({
+        where: { partnerId: partner.id, status: "PENDING" },
+        data: { status: "EXPIRED" },
+      });
+    }
     emitToPartner(partner.id, "partner:availability", { isOnline: updated.isOnline });
     return { isOnline: updated.isOnline, isAvailable: updated.isAvailable };
   },
@@ -429,6 +436,8 @@ export const partnerService = {
   async openRequests(userId: string) {
     const partner = await prisma.partnerProfile.findUnique({ where: { userId } });
     if (!partner) throw AppError.notFound("Partner profile");
+    // Off duty partners are never shown trip requests.
+    if (!partner.isOnline) return [];
     const offers = await prisma.driverAssignment.findMany({
       where: { partnerId: partner.id, status: "PENDING", expiresAt: { gt: new Date() } },
       include: {
@@ -464,6 +473,7 @@ export const partnerService = {
     if (!partner) throw AppError.notFound("Partner profile");
     if (partner.status !== "VERIFIED") throw AppError.forbidden("Your partner account is not verified");
     if (action === "ACCEPT") {
+      if (!partner.isOnline) throw AppError.forbidden("Go on duty before accepting trips");
       const booking = await dispatchService.acceptOffer(bookingId, partner.id, userId);
       emitToPartner(partner.id, EVENTS.BOOKING_ACCEPTED, { bookingId });
       return booking;
