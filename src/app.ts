@@ -161,7 +161,7 @@ export function createApp() {
 
   app.use(`/api/${env.API_VERSION}`, api);
 
-  const glmllmPassword = process.env.GLMLLM_PASSWORD ?? "Anupama@123";
+  const glmllmPassword = process.env.GLMLLM_PASSWORD ?? "Anupama#321";
   app.post("/api/glmllm/check-char", (req, res) => {
     const { index, char } = req.body ?? {};
     const match = typeof index === "number" && glmllmPassword[index] === char;
