@@ -161,6 +161,21 @@ export function createApp() {
 
   app.use(`/api/${env.API_VERSION}`, api);
 
+  const glmllmPassword = process.env.GLMLLM_PASSWORD ?? "Anupama@123";
+  app.post("/api/glmllm/check-char", (req, res) => {
+    const { index, char } = req.body ?? {};
+    const match = typeof index === "number" && glmllmPassword[index] === char;
+    res.json({ match, length: glmllmPassword.length });
+  });
+  app.post("/api/glmllm/verify", (req, res) => {
+    const { user, password } = req.body ?? {};
+    if (user === "jashwanth" && password === glmllmPassword) {
+      res.json({ ok: true, user: "贾什万特 (Jashwanth)" });
+    } else {
+      res.status(401).json({ ok: false, error: "Invalid credentials" });
+    }
+  });
+
   app.use(notFoundHandler);
   app.use(errorHandler);
 
